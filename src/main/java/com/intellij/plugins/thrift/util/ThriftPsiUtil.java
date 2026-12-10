@@ -4,6 +4,7 @@ import com.intellij.plugins.thrift.ThriftClassContributor;
 import com.intellij.plugins.thrift.ThriftFileType;
 import com.intellij.plugins.thrift.lang.psi.*;
 import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.Application;
 import consulo.ide.navigation.ChooseByNameContributor;
 import consulo.ide.navigation.GotoClassOrTypeContributor;
@@ -114,6 +115,7 @@ public class ThriftPsiUtil {
             declaration -> {
                 if (name.equals(declaration.getName())) {
                     result.set(declaration.getIdentifier());
+                    return false;
                 }
                 return true;
             }
@@ -185,7 +187,7 @@ public class ThriftPsiUtil {
     }
 
     @Nonnull
-    @RequiredReadAction
+    @RequiredWriteAction
     public static PsiElement setName(@Nonnull ThriftDefinitionName definitionName, String name) {
         if (definitionName.getFirstChild() instanceof LeafPsiElement leafElem) {
             leafElem.replaceWithText(name);

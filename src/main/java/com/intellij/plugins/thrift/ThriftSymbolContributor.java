@@ -28,14 +28,14 @@ public class ThriftSymbolContributor implements GotoSymbolContributor {
 
     @Override
     public void processElementsWithName(
-        @Nonnull String className,
+        @Nonnull String name,
         @Nonnull Predicate<NavigationItem> processor,
         @Nonnull FindSymbolParameters findSymbolParameters
     ) {
         PsiManager manager = PsiManager.getInstance(findSymbolParameters.getProject());
         FileBasedIndex.getInstance().getFilesWithKey(
             ThriftSubDeclarationIndex.THRIFT_DECLARATION_INDEX,
-            Collections.singleton(className),
+            Collections.singleton(name),
             file -> {
                 PsiFile psiFile = manager.findFile(file);
                 if (psiFile != null) {
@@ -43,12 +43,9 @@ public class ThriftSymbolContributor implements GotoSymbolContributor {
                         if (!(child instanceof ThriftTopLevelDeclaration topLevelDecl)) {
                             continue;
                         }
-                        if (className != null && !className.equals(topLevelDecl.getName())) {
-                            continue;
-                        }
                         for (ThriftDeclaration declaration : topLevelDecl.findSubDeclarations()) {
                             String subName = declaration.getName();
-                            if (subName != null && className.equals(subName) && !processor.test(declaration)) {
+                            if (subName != null && name.equals(subName) && !processor.test(declaration)) {
                                 return false;
                             }
                         }

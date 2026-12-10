@@ -31,7 +31,7 @@ public class ThriftTypeReference extends PsiReferenceBase<ThriftCustomType> {
     @Override
     @RequiredReadAction
     public PsiElement resolve() {
-        return processComponentAndFile(pair -> pair != null ? ThriftPsiUtil.findDeclaration(pair.getFirst(), pair.getSecond()) : null);
+        return processComponentAndFile(pair -> ThriftPsiUtil.findDeclaration(pair.getFirst(), pair.getSecond()));
     }
 
     @Nonnull
@@ -39,21 +39,21 @@ public class ThriftTypeReference extends PsiReferenceBase<ThriftCustomType> {
     @RequiredReadAction
     public Object[] getVariants() {
         Object[] result = processComponentAndFile(pair -> {
-            List<Object> result1 = new ArrayList<>();
+            List<Object> variants = new ArrayList<>();
             PsiFile psiFile = pair.getSecond();
             ThriftPsiUtil.processDeclarations(psiFile, declaration -> {
-                result1.add(declaration);
+                variants.add(declaration);
                 return true;
             });
             if (isSimple()) {
                 ThriftPsiUtil.processIncludes(getElement().getContainingFile(), include -> {
                     String path = include.getPath();
                     String fileName = PathUtil.getFileName(path);
-                    result1.add(LookupElementBuilder.create(FileUtil.getNameWithoutExtension(fileName)));
+                    variants.add(LookupElementBuilder.create(FileUtil.getNameWithoutExtension(fileName)));
                     return true;
                 });
             }
-            return ArrayUtil.toObjectArray(result1);
+            return ArrayUtil.toObjectArray(variants);
         });
         return result != null ? result : PsiElement.EMPTY_ARRAY;
     }
