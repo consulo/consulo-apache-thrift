@@ -15,6 +15,12 @@
  */
 package com.intellij.plugins.thrift.structure;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import com.intellij.plugins.thrift.lang.psi.ThriftDeclaration;
 import com.intellij.plugins.thrift.lang.psi.ThriftFile;
 import com.intellij.plugins.thrift.lang.psi.ThriftTopLevelDeclaration;
@@ -46,20 +52,14 @@ public class ThriftStructureViewElement implements StructureViewTreeElement, Sor
   }
 
   @Override
-  public void navigate(boolean requestFocus) {
-    if (myElement instanceof NavigationItem) {
-      ((NavigationItem)myElement).navigate(requestFocus);
-    }
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return myElement instanceof NavigationItem navItem ? navItem.navigateAsync() : Navigatable.noNavigation();
   }
 
   @Override
-  public boolean canNavigate() {
-    return myElement instanceof NavigationItem && ((NavigationItem)myElement).canNavigate();
-  }
-
-  @Override
-  public boolean canNavigateToSource() {
-    return myElement instanceof NavigationItem && ((NavigationItem)myElement).canNavigateToSource();
+  @RequiredReadAction
+  public NavigateOptions calcNavigateOptions() {
+    return myElement instanceof NavigationItem navItem ? navItem.calcNavigateOptions() : NavigateOptions.NONE;
   }
 
   @Nullable
